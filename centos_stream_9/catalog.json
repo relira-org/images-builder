@@ -1,11 +1,10 @@
 {
-	"distro": "CentOS_Stream",
+	"distro": "CentOS Stream",
 	"version": "9",
 	"codename": "",
 	"lts": true,
 	"description": "CentOS Stream 9 base image",
 	"tags": [
 		"systemd"
-	],
-	"default_user": "centos"
+	]
 }

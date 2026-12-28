@@ -5,6 +5,5 @@
     "description": "Debian 14 base image",
     "tags": [
         "systemd"
-    ],
-    "default_user": "deb"
+    ]
 }

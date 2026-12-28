@@ -32,19 +32,19 @@ jobs:
           - ubuntu_22.04
           - ubuntu_24.04
           - ubuntu_26.04
-          - rockylinux_8
-          - rockylinux_9
-          - rockylinux_10
-          - alpine_3.24
+          - rocky_linux_8
+          - rocky_linux_9
+          - rocky_linux_10
+          - alpine
           - almalinux_9
           - almalinux_10
           - centos_stream_9
           - centos_stream_10
           - fedora_44
           - fedora_45
-          - opensuse_leap_16.0
+          - opensuse_leap
           - opensuse_tumbleweed
-          - archlinux
+          - arch_linux
     steps:
       - uses: actions/checkout@v7
 
@@ -53,7 +53,7 @@ jobs:
           meta=${{ matrix.distro }}/catalog.json
 
           arch=${{ matrix.arch }}
-          name=$(jq -r --arg arch "$arch" '"\(.distro | ascii_downcase)_\(.version)_\($arch)"' "$meta")
+          name=${{ matrix.distro }}_$arch
           case "$arch:$(uname -m)" in arm64:aarch64|amd64:x86_64) ;;
             *) echo "the $arch build is on a $(uname -m) runner"; exit 1 ;; esac
 

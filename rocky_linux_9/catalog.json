@@ -1,11 +1,10 @@
 {
-	"distro": "Rocky_Linux",
+	"distro": "Rocky Linux",
 	"version": "9",
-	"codename": "Blue_Onyx",
+	"codename": "Blue Onyx",
 	"lts": true,
 	"description": "Rocky Linux 9 base image",
 	"tags": [
 		"systemd"
-	],
-	"default_user": "rocky"
+	]
 }

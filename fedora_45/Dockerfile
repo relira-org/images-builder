@@ -33,6 +33,8 @@ dnf -y --installroot=/r --releasever=45 --use-host-config \
     ca-certificates \
     curl \
     wget \
+    openssh-clients \
+    gnupg2 \
     sudo \
     nano \
     less \
@@ -45,6 +47,7 @@ dnf -y --installroot=/r --releasever=45 --use-host-config \
     which \
     file \
     lsof
+
 rm -rf /r/var/cache/dnf /r/var/cache/libdnf5 /r/var/log/*
 rm -f /r/etc/machine-id
 EOF
@@ -70,9 +73,7 @@ RuntimeMaxUse=64M
 SystemMaxUse=64M
 EOF
 
-# eth0 alone: with the host's network, the others are the root's. The host keeps
-# the hostname and /etc/resolv.conf. Relira gives eth0 its address before boot,
-# which NetworkManager keeps as it is (an external connection): no profile.
+# Relira gives eth0 its address before boot, which NetworkManager keeps as it is (an external connection): no profile.
 COPY <<EOF /etc/NetworkManager/conf.d/relira.conf
 [main]
 no-auto-default=*
@@ -93,7 +94,7 @@ systemctl mask \
     watchdog-mux.service
 EOF
 
-ARG USERNAME=fedora
+ARG USERNAME=droid
 RUN <<EOF
 set -e
 useradd -m -u 1000 -s /bin/bash -G wheel $USERNAME
@@ -102,4 +103,4 @@ EOF
 
 USER $USERNAME
 WORKDIR /home/$USERNAME
-CMD ["/bin/bash", "-il"]
+CMD ["/bin/sh", "-c", "cd; exec bash -il"]

@@ -1,15 +1,15 @@
-# Rocky Linux 9 (Blue Onyx) base rootfs for Relira
+# Rocky Linux 10 (Red Quartz) base rootfs for Relira
 # Copyright (C) 2026 Tieu Long <long025733@gmail.com>
 
 # The image is only the build host: as debootstrap, dnf installs into an empty root
-FROM rockylinux:9 AS build
+FROM rockylinux/rockylinux:10 AS build
 
 RUN <<EOF
 set -e
 mkdir /r
 rpm --root /r --initdb
-rpm --root /r --import /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9
-dnf -y --installroot=/r --releasever=9 --setopt=reposdir=/etc/yum.repos.d --setopt=varsdir=/etc/dnf/vars \
+rpm --root /r --import /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+dnf -y --installroot=/r --releasever=10 --setopt=reposdir=/etc/yum.repos.d --setopt=varsdir=/etc/dnf/vars \
     --nodocs --setopt=install_weak_deps=False install \
     rocky-release \
     dnf \
@@ -33,6 +33,8 @@ dnf -y --installroot=/r --releasever=9 --setopt=reposdir=/etc/yum.repos.d --seto
     ca-certificates \
     curl \
     wget \
+    openssh-clients \
+    gnupg2 \
     sudo \
     nano \
     less \
@@ -44,8 +46,8 @@ dnf -y --installroot=/r --releasever=9 --setopt=reposdir=/etc/yum.repos.d --seto
     ncurses \
     which \
     file \
-    lsof \
-    passwd
+    lsof
+
 rm -rf /r/var/cache/dnf /r/var/cache/libdnf5 /r/var/log/*
 rm -f /r/etc/machine-id
 EOF
@@ -71,9 +73,7 @@ RuntimeMaxUse=64M
 SystemMaxUse=64M
 EOF
 
-# eth0 alone: with the host's network, the others are the root's. The host keeps
-# the hostname and /etc/resolv.conf. Relira gives eth0 its address before boot,
-# which NetworkManager keeps as it is (an external connection): no profile.
+# Relira gives eth0 its address before boot, which NetworkManager keeps as it is (an external connection): no profile.
 COPY <<EOF /etc/NetworkManager/conf.d/relira.conf
 [main]
 no-auto-default=*
@@ -93,7 +93,7 @@ systemctl mask \
     watchdog-mux.service
 EOF
 
-ARG USERNAME=rocky
+ARG USERNAME=droid
 RUN <<EOF
 set -e
 useradd -m -u 1000 -s /bin/bash -G wheel $USERNAME
@@ -102,4 +102,4 @@ EOF
 
 USER $USERNAME
 WORKDIR /home/$USERNAME
-CMD ["/bin/bash", "-il"]
+CMD ["/bin/sh", "-c", "cd; exec bash -il"]

@@ -1,7 +1,7 @@
-# openSUSE Leap 16.0 base rootfs for Relira
+# openSUSE Leap base rootfs for Relira
 # Copyright (C) 2026 Tieu Long <long025733@gmail.com>
 
-FROM opensuse/leap:16.0
+FROM opensuse/leap:16.1
 
 ENV TERM="xterm-256color"
 
@@ -30,6 +30,8 @@ zypper -n install --no-recommends \
     ca-certificates-mozilla \
     curl \
     wget \
+    openssh-clients \
+    gpg2 \
     sudo \
     system-group-wheel \
     timezone \
@@ -64,9 +66,7 @@ RuntimeMaxUse=64M
 SystemMaxUse=64M
 EOF
 
-# eth0 alone: with the host's network, the others are the root's. The host keeps
-# the hostname and /etc/resolv.conf. Relira gives eth0 its address before boot,
-# which NetworkManager keeps as it is (an external connection): no profile.
+# Relira gives eth0 its address before boot, which NetworkManager keeps as it is (an external connection): no profile.
 COPY <<EOF /etc/NetworkManager/conf.d/relira.conf
 [main]
 no-auto-default=*
@@ -87,7 +87,7 @@ systemctl mask \
     watchdog-mux.service
 EOF
 
-ARG USERNAME=opensuse
+ARG USERNAME=droid
 RUN <<EOF
 set -e
 mkdir -p /etc/sudoers.d
@@ -97,4 +97,4 @@ EOF
 
 USER $USERNAME
 WORKDIR /home/$USERNAME
-CMD ["/bin/bash", "-il"]
+CMD ["/bin/sh", "-c", "cd; exec bash -il"]

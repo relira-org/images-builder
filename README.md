@@ -23,7 +23,7 @@ reads from `releases/latest/download/`:
 ```json
 {"schema": 2, "generated": "2026-10-25T00:00:00Z", "images": [
   {"distro": "Debian", "version": "13", "codename": "trixie", "description": "Debian 13 base image",
-   "tags": ["systemd"], "default_user": "deb",
+   "tags": ["systemd"],
    "arch": "amd64", "file": "debian_13_amd64.tar.zst", "sha256": "…", "size": 41943040}
 ]}
 ```

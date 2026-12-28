@@ -6,6 +6,5 @@
 	"description": "AlmaLinux 10 base image",
 	"tags": [
 		"systemd"
-	],
-	"default_user": "alma"
+	]
 }

@@ -1,0 +1,10 @@
+{
+	"distro": "openSUSE Leap",
+	"version": "16.1",
+	"codename": "",
+	"lts": true,
+	"description": "openSUSE Leap base image",
+	"tags": [
+		"systemd"
+	]
+}

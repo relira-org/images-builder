@@ -1,0 +1,9 @@
+{
+	"distro": "Arch Linux",
+	"version": "",
+	"codename": "",
+	"description": "Arch Linux base image",
+	"tags": [
+		"systemd"
+	]
+}

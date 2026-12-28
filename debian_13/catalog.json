@@ -5,6 +5,5 @@
     "description": "Debian 13 base image",
     "tags": [
         "systemd"
-    ],
-    "default_user": "deb"
+    ]
 }

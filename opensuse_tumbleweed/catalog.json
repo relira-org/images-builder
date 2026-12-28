@@ -1,10 +1,9 @@
 {
-	"distro": "openSUSE_Tumbleweed",
-	"version": "rolling",
+	"distro": "openSUSE Tumbleweed",
+	"version": "",
 	"codename": "",
-	"description": "openSUSE Tumbleweed base image, rolling",
+	"description": "openSUSE Tumbleweed base image",
 	"tags": [
 		"systemd"
-	],
-	"default_user": "opensuse"
+	]
 }

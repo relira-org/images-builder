@@ -51,19 +51,19 @@ HOSTS
 
 # tmux older than 3.8 defaults to mouse off; Relira's wheel and touch scroll need it on
 case "$DISTRO" in
-    fedora_*|opensuse_tumbleweed|archlinux) ;;
+    fedora_*|opensuse_tumbleweed|arch_linux) ;;
     *) printf '%s\n' '# tmux 3.8 turns mouse on by default; this is for older tmux' \
            'set -g mouse on' > /r/etc/tmux.conf ;;
 esac
 
 cat > /r/etc/profile.d/relira-first-login.sh <<'FIRST_LOGIN'
-MARKER="$HOME/.first-login-done"
+MARKER="$HOME/.local/.first-login-done"
 if [ ! -e "$MARKER" ]; then
     [ 0 != "$(id -u)" ] && {
-        printf '\n%s\n' "Passwordless sudo is activated."
-        printf '%s\n' "To set password: sudo passwd \$USER"
+        printf '%s\n' "To set password:  sudo passwd \$USER"
         printf '%s\n'
     }
+	mkdir $HOME/.local
     : > "$MARKER"
 fi
 FIRST_LOGIN

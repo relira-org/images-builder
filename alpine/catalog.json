@@ -1,0 +1,9 @@
+{
+    "distro": "Alpine",
+    "version": "3.25",
+    "codename": "",
+    "description": "Alpine base image",
+    "tags": [
+        "openrc"
+    ]
+}

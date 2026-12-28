@@ -1,11 +1,10 @@
 {
-	"distro": "Rocky_Linux",
+	"distro": "Rocky Linux",
 	"version": "8",
-	"codename": "Green_Obsidian",
+	"codename": "Green Obsidian",
 	"lts": true,
 	"description": "Rocky Linux 8 base image",
 	"tags": [
 		"systemd"
-	],
-	"default_user": "rocky"
+	]
 }

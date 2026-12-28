@@ -6,6 +6,5 @@
 	"description": "Ubuntu 22.04 base image",
 	"tags": [
 		"systemd"
-	],
-	"default_user": "ubuntu"
+	]
 }

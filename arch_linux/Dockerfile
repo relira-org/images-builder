@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Tieu Long <long025733@gmail.com>
 
 # No official image for arm64: Arch Linux ARM's tarball, as lxc-ci's archlinux.yaml
-FROM alpine:3.24 AS fetch
+FROM alpine:edge AS fetch
 COPY alarm-key.asc /
 RUN <<EOF
 set -e
@@ -47,6 +47,8 @@ $P --root /r -Sy --needed $K \
     bash-completion \
     curl \
     wget \
+    openssh \
+    gnupg \
     sudo \
     nano \
     less \
@@ -105,8 +107,7 @@ RuntimeMaxUse=64M
 SystemMaxUse=64M
 EOF
 
-# No eth0.network: Relira gives eth0 its address before boot, and networkd leaves
-# a link no file matches alone.
+# No eth0.network: Relira gives eth0 its address before boot, and networkd leaves a link no file matches alone.
 
 # Mask unneeded services
 RUN <<EOF
@@ -117,7 +118,7 @@ systemctl mask \
     watchdog-mux.service
 EOF
 
-ARG USERNAME=arch
+ARG USERNAME=droid
 RUN <<EOF
 set -e
 useradd -m -u 1000 -s /bin/bash -G wheel $USERNAME
@@ -126,4 +127,4 @@ EOF
 
 USER $USERNAME
 WORKDIR /home/$USERNAME
-CMD ["/bin/bash", "-il"]
+CMD ["/bin/sh", "-c", "cd; exec bash -il"]

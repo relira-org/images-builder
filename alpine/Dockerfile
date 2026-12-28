@@ -1,7 +1,7 @@
-# Alpine 3.24 base rootfs for Relira
+# Alpine 3.25 base rootfs for Relira
 # Copyright (C) 2026 Tieu Long <long025733@gmail.com>
 
-FROM alpine:3.24
+FROM alpine:3.25
 
 ENV TERM="xterm-256color"
 
@@ -29,6 +29,8 @@ apk add \
     ca-certificates \
     curl \
     wget \
+    openssh-client \
+    gnupg \
     doas \
     doas-sudo-shim \
     newt
@@ -72,7 +74,7 @@ COPY --chmod=0400 <<EOF /etc/doas.d/wheel.conf
 permit nopass :wheel
 EOF
 
-ARG USERNAME=alpine
+ARG USERNAME=droid
 RUN <<EOF
 set -e
 useradd -m -u 1000 -s /bin/bash -G wheel,video,audio,input $USERNAME
@@ -82,4 +84,4 @@ EOF
 
 USER $USERNAME
 WORKDIR /home/$USERNAME
-CMD ["/bin/bash", "-il"]
+CMD ["/bin/sh", "-c", "cd; exec bash -il"]

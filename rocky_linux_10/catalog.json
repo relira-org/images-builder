@@ -1,11 +1,10 @@
 {
-	"distro": "Rocky_Linux",
+	"distro": "Rocky Linux",
 	"version": "10",
-	"codename": "Red_Quartz",
+	"codename": "Red Quartz",
 	"lts": true,
 	"description": "Rocky Linux 10 base image",
 	"tags": [
 		"systemd"
-	],
-	"default_user": "rocky"
+	]
 }
