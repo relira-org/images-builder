@@ -29,6 +29,7 @@ jobs:
           - debian_12
           - debian_13
           - debian_14
+          - raspios_13
           - ubuntu_22.04
           - ubuntu_24.04
           - ubuntu_26.04

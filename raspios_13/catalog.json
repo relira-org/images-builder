@@ -1,0 +1,9 @@
+{
+    "distro": "Raspberry Pi OS",
+    "version": "13",
+    "codename": "trixie",
+    "description": "Raspberry Pi OS 13 base image",
+    "tags": [
+        "systemd"
+    ]
+}
