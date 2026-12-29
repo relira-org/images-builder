@@ -47,7 +47,8 @@ dnf -y --installroot=/r --releasever=9 --setopt=reposdir=/etc/yum.repos.d --seto
     which \
     file \
     lsof \
-    passwd
+    passwd \
+    libatomic
 
 rm -rf /r/var/cache/dnf /r/var/cache/libdnf5 /r/var/log/*
 rm -f /r/etc/machine-id

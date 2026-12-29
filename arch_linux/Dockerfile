@@ -57,7 +57,8 @@ $P --root /r -Sy --needed $K \
     zstd \
     which \
     file \
-    lsof
+    lsof \
+    libatomic
 
 cp /etc/pacman.d/mirrorlist /r/etc/pacman.d/mirrorlist
 # No two distros may share a keyring's private key: each makes its own

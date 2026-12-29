@@ -46,7 +46,8 @@ dnf -y --installroot=/r --releasever=45 --use-host-config \
     ncurses \
     which \
     file \
-    lsof
+    lsof \
+    libatomic
 
 rm -rf /r/var/cache/dnf /r/var/cache/libdnf5 /r/var/log/*
 rm -f /r/etc/machine-id

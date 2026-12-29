@@ -63,7 +63,7 @@ if [ ! -e "$MARKER" ]; then
         printf '%s\n' "To set password:  sudo passwd \$USER"
         printf '%s\n'
     }
-	mkdir $HOME/.local
+	mkdir -p $HOME/.local
     : > "$MARKER"
 fi
 FIRST_LOGIN

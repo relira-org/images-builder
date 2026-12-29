@@ -33,7 +33,8 @@ apk add \
     gnupg \
     doas \
     doas-sudo-shim \
-    newt
+    newt \
+    libatomic
 
 rm -rf /var/cache/apk/*
 find /var/log -type f -delete

@@ -35,7 +35,8 @@ apt-get install -y --no-install-recommends \
     openssh-client \
     gnupg \
     sudo \
-    whiptail
+    whiptail \
+    libatomic1
 
 locale-gen en_US.UTF-8
 update-locale LANG=en_US.UTF-8

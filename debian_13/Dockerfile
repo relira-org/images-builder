@@ -33,7 +33,8 @@ apt-get install -y --no-install-recommends \
     openssh-client \
     gnupg \
     sudo \
-    whiptail
+    whiptail \
+    libatomic1
 
 sed -i 's/^# *\(en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen
 locale-gen

@@ -46,7 +46,8 @@ zypper -n install --no-recommends \
     ncurses-utils \
     which \
     file \
-    lsof
+    lsof \
+    libatomic1
 
 echo LANG=en_US.UTF-8 > /etc/locale.conf
 ln -sf /usr/share/zoneinfo/UTC /etc/localtime
