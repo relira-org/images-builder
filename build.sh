@@ -49,6 +49,8 @@ ff02::1     ip6-allnodes
 ff02::2     ip6-allrouters
 HOSTS
 
+chmod 644 /r/etc/hostname /r/etc/hosts /r/etc/resolv.conf
+
 # tmux older than 3.8 defaults to mouse off; Relira's wheel and touch scroll need it on
 case "$DISTRO" in
     fedora_*|opensuse_tumbleweed|arch_linux) ;;
