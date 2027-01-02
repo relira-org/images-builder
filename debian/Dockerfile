@@ -121,10 +121,15 @@ case "$DESKTOP" in
 MATE)
     # A scale of 0, the default, doubles everything on a dense screen.
     # Ubuntu's own panel layout needs applets that are not installed.
+    # Middle-button emulation, on by default, is turned on as the Desktop's devices appear:
+    # libinput loses the release of a button held then, for good.
     mkdir -p /usr/share/glib-2.0/schemas
     cat > /usr/share/glib-2.0/schemas/90-relira.gschema.override <<MATE
 [org.mate.interface]
 window-scaling-factor=1
+
+[org.mate.peripherals-mouse]
+middle-button-enabled=false
 
 [org.mate.panel]
 default-layout='default'
