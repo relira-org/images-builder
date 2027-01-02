@@ -35,9 +35,9 @@ image=$(jq -n --arg name "$DISTRO" '
         dir: (input_filename | rtrimstr("/config.json")),
         args: ({BASE: .from} + .args + (if .desktop then {
             DESKTOP: .desktop,
-            PACKAGES: ($config.desktops[.desktop] // error("no desktop \(.desktop)") | join(" "))
+            PACKAGES: (($config.desktops[.desktop] // error("no desktop \(.desktop)")) + .packages | join(" "))
         } else {} end)),
-        entry: ({distro, version: "", codename: ""} + del(.from, .args) + {
+        entry: ({distro, version: "", codename: ""} + del(.from, .args, .packages) + {
             description: "\($label) \(if .desktop then "with the \(.desktop) desktop" else "base image" end)",
             tags: $config.tags
         })

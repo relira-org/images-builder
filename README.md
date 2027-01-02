@@ -33,6 +33,7 @@ another that extends it:
 | `from` | the Docker image to start from, the `Dockerfile`'s `BASE` |
 | `extends` | another image of the file, whose keys it has too |
 | `desktop` | one of the file's `desktops`, whose packages it gets |
+| `packages` | more packages, with a desktop's |
 | `args` | other build arguments |
 | any other | goes into the catalog as it is: `distro`, `version`, `codename`, `lts` |
 

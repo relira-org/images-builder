@@ -88,7 +88,8 @@ set -e
 sed -i '/locale/d' /etc/dpkg/dpkg.cfg.d/*
 echo 'path-exclude /usr/share/help/*' >> /etc/dpkg/dpkg.cfg.d/docker
 
-if [ "$DESKTOP" = MATE ]; then
+case "$DESKTOP" in
+MATE)
     # A scale of 0, the default, doubles everything on a dense screen.
     # Ubuntu's own panel layout needs applets that are not installed.
     mkdir -p /usr/share/glib-2.0/schemas
@@ -99,7 +100,51 @@ window-scaling-factor=1
 [org.mate.panel]
 default-layout='default'
 MATE
-fi
+    ;;
+KDE)
+    # The greeter on KWin, as the session: no Xorg. xvfb is the X server sddm depends on
+    mkdir -p /etc/sddm.conf.d /etc/xdg
+    cat > /etc/sddm.conf.d/10-relira.conf <<SDDM
+[General]
+DisplayServer=wayland
+GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell
+
+[Wayland]
+CompositorCommand=kwin_wayland --drm --no-lockscreen --no-global-shortcuts --locale1
+
+[Theme]
+Current=breeze
+
+# The user has no password to log in again with
+[Autologin]
+Relogin=true
+SDDM
+    # Nor to unlock the screen with: not when idle, not by hand (Meta+L)
+    cat > /etc/xdg/kscreenlockerrc <<LOCK
+[Daemon]
+Autolock=false
+LockOnResume=false
+LOCK
+    cat > /etc/xdg/kdeglobals <<KDE
+[KDE Action Restrictions]
+action/lock_screen=false
+KDE
+    # No file indexing: it reads the whole home, through UML
+    cat > /etc/xdg/baloofilerc <<BALOO
+[Basic Settings]
+Indexing-Enabled=false
+BALOO
+    # The taskbar's default pins, without Discover: it is not installed
+    d=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates
+    mkdir -p $d
+    cat > $d/relira-launchers.js <<JS
+panels().forEach(panel => panel.widgets("org.kde.plasma.icontasks").forEach(tasks => {
+    tasks.currentConfigGroup = ["General"];
+    tasks.writeConfig("launchers", ["applications:systemsettings.desktop", "preferred://filemanager", "preferred://browser"]);
+}));
+JS
+    ;;
+esac
 
 apt-get update
 apt-get install -y --no-install-recommends $PACKAGES

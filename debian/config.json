@@ -12,7 +12,11 @@
                            "args": {"FORKY": "lightdm lightdm-gtk-greeter liblightdm-gobject-1-0 libgcrypt20 libgpg-error0"}},
         "debian_14_mate": {"extends": "debian_14", "desktop": "MATE"},
         "ubuntu_26.04_mate": {"extends": "ubuntu_26.04", "desktop": "MATE",
-                              "args": {"FORKY": "lightdm lightdm-gtk-greeter liblightdm-gobject-1-0"}}
+                              "args": {"FORKY": "lightdm lightdm-gtk-greeter liblightdm-gobject-1-0"}},
+
+        "debian_13_kde": {"extends": "debian_13", "desktop": "KDE"},
+        "debian_14_kde": {"extends": "debian_14", "desktop": "KDE"},
+        "ubuntu_26.04_kde": {"extends": "ubuntu_26.04", "desktop": "KDE", "packages": ["plasma-session-wayland"]}
     },
     "desktops": {
         "MATE": [
@@ -35,6 +39,36 @@
             "lightdm",
             "lightdm-gtk-greeter",
             "liblightdm-gobject-1-0",
+            "at-spi2-core"
+        ],
+        "KDE": [
+            "plasma-desktop",
+            "sddm",
+            "sddm-theme-breeze",
+            "xvfb",
+            "systemsettings",
+            "kscreen",
+            "kmenuedit",
+            "plasma-pa",
+            "plasma-systemmonitor",
+            "xdg-desktop-portal-kde",
+            "kde-config-gtk-style",
+            "breeze-gtk-theme",
+            "fonts-hack",
+            "konsole",
+            "dolphin",
+            "kio-extras",
+            "kwrite",
+            "ark",
+            "gwenview",
+            "kcalc",
+            "kde-spectacle",
+            "phonon4qt6-backend-null",
+            "pipewire-audio",
+            "dbus-user-session",
+            "libcanberra-pulse",
+            "usbmuxd",
+            "mesa-vulkan-drivers",
             "at-spi2-core"
         ]
     }
