@@ -59,11 +59,13 @@ set -e
 apt-get install -y --no-install-recommends debian-archive-keyring
 
 cat > /etc/apt/sources.list.d/forky-lightdm.sources <<SOURCES
-# lightdm 1.33, the first that runs without a VT; pinned in preferences.d
+# lightdm 1.33, the first that runs without a VT; pinned in preferences.d. Only it: apt takes
+# Ubuntu's packages for Debian's where their versions are the same, and would downgrade them.
 Types: deb
 URIs: http://deb.debian.org/debian
 Suites: forky
 Components: main
+Include: $FORKY
 Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
 SOURCES
 
