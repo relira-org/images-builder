@@ -76,6 +76,28 @@ systemd-hwdb update
 touch /var/log/lastlog
 EOF
 
+# Mesa with the back-end Native Adreno needs: https://github.com/relira-org/mesa-builder
+RUN <<EOF
+set -e
+. /etc/os-release
+[ "$ID:$(uname -m)" = fedora:aarch64 ] || exit 0
+site=https://relira.pages.dev/mesa
+key=/etc/pki/rpm-gpg/RPM-GPG-KEY-relira-mesa
+
+curl -fsSL --retry 3 -o $key $site/relira-mesa.asc
+rpm --import $key
+# Before Fedora's own (99), and no error in a release it is not built for
+cat > /etc/yum.repos.d/relira-mesa.repo <<REPO
+[relira-mesa]
+name=Mesa for Relira
+baseurl=$site/fedora-\$releasever
+gpgcheck=1
+gpgkey=file://$key
+priority=10
+skip_if_unavailable=True
+REPO
+EOF
+
 # Relira gives eth0 its address before boot, which NetworkManager keeps as it is (an external connection): no profile.
 COPY <<EOF /etc/NetworkManager/conf.d/relira.conf
 [main]

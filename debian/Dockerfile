@@ -49,6 +49,33 @@ fi
 update-locale LANG=en_US.UTF-8
 EOF
 
+# Mesa with the back-end Native Adreno needs: https://github.com/relira-org/mesa-builder
+RUN <<EOF
+set -e
+. /etc/os-release
+case "$(dpkg --print-architecture):$VERSION_CODENAME" in
+    arm64:trixie|arm64:forky|arm64:resolute) ;;
+    *) exit 0 ;;
+esac
+site=https://relira.pages.dev/mesa
+
+curl -fsSL --retry 3 -o /etc/apt/keyrings/relira-mesa.asc $site/relira-mesa.asc
+cat > /etc/apt/sources.list.d/relira-mesa.sources <<SOURCES
+Types: deb
+URIs: $site
+Suites: $VERSION_CODENAME/
+Architectures: arm64
+Signed-By: /etc/apt/keyrings/relira-mesa.asc
+SOURCES
+
+# Also when the distro has a newer one, which lacks the back-end
+cat > /etc/apt/preferences.d/relira-mesa <<PIN
+Package: *
+Pin: release o=Relira
+Pin-Priority: 990
+PIN
+EOF
+
 # Packages to take from Debian's forky. lightdm 1.32 gives its session a VT and a
 # /dev/ttyN, which pam_systemd refuses on a seat without VTs (no logind session, no
 # session bus); forky's 1.33 does not.

@@ -40,6 +40,10 @@ another that extends it:
 What a release needs done differently goes in the `Dockerfile`, by its `/etc/os-release`.
 Only `debian` has desktops so far.
 
+The arm64 images of Debian 13 and 14, Ubuntu 26.04 and Fedora have the package source of
+[mesa-builder](https://github.com/relira-org/mesa-builder) too: the distro's Mesa, with the
+back-end Relira's Native Adreno needs. A release it covers goes in the `Dockerfile`'s check.
+
 ## Release
 
 The workflow publishes every image and an `index.json` in one release, which the app

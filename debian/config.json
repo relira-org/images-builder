@@ -39,6 +39,7 @@
             "lightdm",
             "lightdm-gtk-greeter",
             "liblightdm-gobject-1-0",
+            "mesa-vulkan-drivers",
             "at-spi2-core"
         ],
         "KDE": [
