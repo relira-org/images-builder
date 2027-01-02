@@ -20,19 +20,24 @@ catalog) in `out/` (`NAME=` sets the name).
 
 ## Add an image
 
-A release is a line in `images`, in its family's `config.json`:
+A release is a line in `images`, in its family's `config.json`, and one with a desktop is
+another that extends it:
 
 ```json
-"debian_14": {"from": "debian:forky-slim", "distro": "Debian", "version": "14", "codename": "forky"}
+"debian_14":      {"from": "debian:forky-slim", "distro": "Debian", "version": "14", "codename": "forky"},
+"debian_14_mate": {"extends": "debian_14", "desktop": "MATE"}
 ```
 
 | Key | |
 |---|---|
 | `from` | the Docker image to start from, the `Dockerfile`'s `BASE` |
+| `extends` | another image of the file, whose keys it has too |
+| `desktop` | one of the file's `desktops`, whose packages it gets |
 | `args` | other build arguments |
 | any other | goes into the catalog as it is: `distro`, `version`, `codename`, `lts` |
 
 What a release needs done differently goes in the `Dockerfile`, by its `/etc/os-release`.
+Only `debian` has desktops so far.
 
 ## Release
 
@@ -43,7 +48,8 @@ reads from `releases/latest/download/`:
 {"schema": 2, "generated": "2026-10-25T00:00:00Z", "images": [
   {"distro": "Debian", "version": "13", "codename": "trixie", "description": "Debian 13 base image",
    "tags": ["systemd"],
-   "arch": "amd64", "file": "debian_13_amd64.tar.zst", "sha256": "…", "size": 41943040}
+   "arch": "amd64", "file": "debian_13_amd64.tar.zst", "sha256": "…", "size": 41943040},
+  {"distro": "Debian", "version": "13", "codename": "trixie", "desktop": "MATE", "…": "…"}
 ]}
 ```
 

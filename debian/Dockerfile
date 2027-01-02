@@ -78,6 +78,33 @@ Pin-Priority: 990
 PIN
 EOF
 
+ARG DESKTOP=
+ARG PACKAGES=
+RUN <<EOF
+set -e
+[ -n "$PACKAGES" ] || exit 0
+
+# A desktop has its translations, but nothing that opens /usr/share/help
+sed -i '/locale/d' /etc/dpkg/dpkg.cfg.d/*
+echo 'path-exclude /usr/share/help/*' >> /etc/dpkg/dpkg.cfg.d/docker
+
+if [ "$DESKTOP" = MATE ]; then
+    # A scale of 0, the default, doubles everything on a dense screen.
+    # Ubuntu's own panel layout needs applets that are not installed.
+    mkdir -p /usr/share/glib-2.0/schemas
+    cat > /usr/share/glib-2.0/schemas/90-relira.gschema.override <<MATE
+[org.mate.interface]
+window-scaling-factor=1
+
+[org.mate.panel]
+default-layout='default'
+MATE
+fi
+
+apt-get update
+apt-get install -y --no-install-recommends $PACKAGES
+EOF
+
 RUN <<EOF
 set -e
 apt-get autoremove -y
