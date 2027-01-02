@@ -1,13 +1,15 @@
-# Ubuntu 26.04 LTS (resolute) base rootfs for Relira
+# Debian and Ubuntu rootfs for Relira, with a desktop or without
 # Copyright (C) 2026 Tieu Long <long025733@gmail.com>
 
-FROM ubuntu:26.04
+ARG BASE
+FROM $BASE
 
 ARG DEBIAN_FRONTEND=noninteractive
 ENV TERM="xterm-256color"
 
 RUN <<EOF
 set -e
+. /etc/os-release
 apt-get update
 apt-get install -y --no-install-recommends \
     systemd-sysv \
@@ -29,7 +31,6 @@ apt-get install -y --no-install-recommends \
     less \
     busybox \
     ca-certificates \
-    debian-archive-keyring \
     curl \
     wget \
     openssh-client \
@@ -38,15 +39,51 @@ apt-get install -y --no-install-recommends \
     whiptail \
     libatomic1
 
-locale-gen en_US.UTF-8
+if [ "$ID" = ubuntu ]; then
+    locale-gen en_US.UTF-8
+    ln -sf /usr/share/zoneinfo/UTC /etc/localtime
+else
+    sed -i 's/^# *\(en_US.UTF-8 UTF-8\)/\1/' /etc/locale.gen
+    locale-gen
+fi
 update-locale LANG=en_US.UTF-8
-ln -sf /usr/share/zoneinfo/UTC /etc/localtime
+EOF
 
+# Packages to take from Debian's forky. lightdm 1.32 gives its session a VT and a
+# /dev/ttyN, which pam_systemd refuses on a seat without VTs (no logind session, no
+# session bus); forky's 1.33 does not.
+ARG FORKY=
+RUN <<EOF
+set -e
+[ -n "$FORKY" ] || exit 0
+apt-get install -y --no-install-recommends debian-archive-keyring
+
+cat > /etc/apt/sources.list.d/forky-lightdm.sources <<SOURCES
+# lightdm 1.33, the first that runs without a VT; pinned in preferences.d
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: forky
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
+SOURCES
+
+cat > /etc/apt/preferences.d/forky-lightdm <<PIN
+Package: *
+Pin: release n=forky
+Pin-Priority: 100
+
+Package: $FORKY
+Pin: release n=forky
+Pin-Priority: 990
+PIN
+EOF
+
+RUN <<EOF
+set -e
 apt-get autoremove -y
 apt-get clean
 rm -rf /var/lib/apt/lists/*
-rm /etc/machine-id
-rm /var/lib/dbus/machine-id
+rm -f /etc/machine-id /var/lib/dbus/machine-id
 find /var/log -type f -delete
 
 # Let services start automatically after apt install
@@ -55,8 +92,8 @@ rm -f /usr/sbin/policy-rc.d
 mv /etc/dpkg/dpkg.cfg.d/docker-apt-speedup /etc/dpkg/dpkg.cfg.d/apt-speedup
 
 # Remove Docker image tweaks so apt, dpkg and services behave like a normal install
-rm -f /usr/sbin/policy-rc.d \
-      /etc/apt/apt.conf.d/docker-*
+rm -f /etc/apt/apt.conf.d/docker-* \
+    /etc/dpkg/dpkg.cfg.d/docker
 EOF
 
 COPY <<EOF /etc/dpkg/dpkg.cfg.d/99-relira-exclusions
@@ -66,34 +103,6 @@ path-exclude /boot/*
 path-exclude /lib/modules/*
 path-exclude /usr/lib/modules/*
 path-exclude /usr/src/linux-headers-*
-EOF
-
-COPY <<EOF /etc/systemd/journald.conf.d/relira.conf
-[Journal]
-#Storage=volatile
-RuntimeMaxUse=64M
-SystemMaxUse=64M
-EOF
-
-# lightdm 1.32 gives its session a VT and a /dev/ttyN, which pam_systemd refuses on a
-# seat without VTs (no logind session, no session bus). 1.33 does not; take it from
-# Debian's forky (Ubuntu 26.04 has none; its libraries already satisfy the package).
-COPY <<EOF /etc/apt/sources.list.d/forky-lightdm.sources
-Types: deb
-URIs: http://deb.debian.org/debian
-Suites: forky
-Components: main
-Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
-EOF
-
-COPY <<EOF /etc/apt/preferences.d/forky-lightdm
-Package: *
-Pin: release n=forky
-Pin-Priority: 100
-
-Package: lightdm lightdm-gtk-greeter liblightdm-gobject-1-0
-Pin: release n=forky
-Pin-Priority: 990
 EOF
 
 # Mask unneeded services
@@ -106,7 +115,9 @@ EOF
 ARG USERNAME=droid
 RUN <<EOF
 set -e
-userdel -r ubuntu
+if id ubuntu >/dev/null 2>&1; then
+    userdel -r ubuntu
+fi
 useradd -m -u 1000 -s /bin/bash -G sudo $USERNAME
 echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME
 EOF

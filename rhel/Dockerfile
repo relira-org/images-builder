@@ -1,18 +1,27 @@
-# Rocky Linux 9 (Blue Onyx) base rootfs for Relira
+# RHEL family (Rocky, AlmaLinux, CentOS Stream) and Fedora base rootfs for Relira
 # Copyright (C) 2026 Tieu Long <long025733@gmail.com>
 
 # The image is only the build host: as debootstrap, dnf installs into an empty root
-FROM rockylinux:9 AS build
+ARG BASE
+FROM $BASE AS build
 
 RUN <<EOF
 set -e
+. /etc/os-release
+release=${VERSION_ID%%.*}
+# The host's repositories, and with them its keys
+host="--setopt=reposdir=/etc/yum.repos.d --setopt=varsdir=/etc/dnf/vars"
+packages="$ID-release dnf"
+case "$ID" in
+    centos) packages="centos-stream-release dnf" ;;
+    fedora) packages="fedora-release dnf5" host=--use-host-config ;;
+esac
+# In shadow-utils from 10 on
+[ "$release" -ge 10 ] || packages="$packages passwd"
+
 mkdir /r
-rpm --root /r --initdb
-rpm --root /r --import /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-9
-dnf -y --installroot=/r --releasever=9 --setopt=reposdir=/etc/yum.repos.d --setopt=varsdir=/etc/dnf/vars \
-    --nodocs --setopt=install_weak_deps=False install \
-    rocky-release \
-    dnf \
+dnf -y --installroot=/r --releasever=$release $host \
+    --nodocs --setopt=install_weak_deps=False install $packages \
     systemd \
     systemd-udev \
     dbus \
@@ -47,7 +56,6 @@ dnf -y --installroot=/r --releasever=9 --setopt=reposdir=/etc/yum.repos.d --seto
     which \
     file \
     lsof \
-    passwd \
     libatomic
 
 rm -rf /r/var/cache/dnf /r/var/cache/libdnf5 /r/var/log/*
@@ -68,13 +76,6 @@ systemd-hwdb update
 touch /var/log/lastlog
 EOF
 
-COPY <<EOF /etc/systemd/journald.conf.d/relira.conf
-[Journal]
-#Storage=volatile
-RuntimeMaxUse=64M
-SystemMaxUse=64M
-EOF
-
 # Relira gives eth0 its address before boot, which NetworkManager keeps as it is (an external connection): no profile.
 COPY <<EOF /etc/NetworkManager/conf.d/relira.conf
 [main]
@@ -92,6 +93,7 @@ RUN <<EOF
 systemctl mask \
     NetworkManager-wait-online.service \
     systemd-firstboot.service \
+    systemd-homed-firstboot.service \
     watchdog-mux.service
 EOF
 

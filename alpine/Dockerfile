@@ -1,7 +1,8 @@
-# Alpine 3.25 base rootfs for Relira
+# Alpine base rootfs for Relira
 # Copyright (C) 2026 Tieu Long <long025733@gmail.com>
 
-FROM alpine:3.25
+ARG BASE
+FROM $BASE
 
 ENV TERM="xterm-256color"
 

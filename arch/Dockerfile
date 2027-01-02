@@ -101,13 +101,6 @@ ExecStart=/usr/bin/pacman-key --populate
 WantedBy=multi-user.target
 EOF
 
-COPY <<EOF /etc/systemd/journald.conf.d/relira.conf
-[Journal]
-#Storage=volatile
-RuntimeMaxUse=64M
-SystemMaxUse=64M
-EOF
-
 # No eth0.network: Relira gives eth0 its address before boot, and networkd leaves a link no file matches alone.
 
 # Mask unneeded services

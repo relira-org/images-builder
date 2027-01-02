@@ -16,7 +16,20 @@ on:
     tags: ['v*', '20*']
 
 jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      distros: ${{ steps.list.outputs.distros }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: |
+          distros=$(./build.sh --list | jq -Rnc '[inputs]')
+          echo "$distros"
+          echo "distros=$distros" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: list
     # Each arch natively on its own runner
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     strategy:
@@ -25,52 +38,23 @@ jobs:
         arch:
           - arm64
           - amd64
-        distro:
-          - debian_12
-          - debian_13
-          - debian_14
-          - ubuntu_22.04
-          - ubuntu_24.04
-          - ubuntu_26.04
-          - rocky_linux_8
-          - rocky_linux_9
-          - rocky_linux_10
-          - alpine
-          - almalinux_9
-          - almalinux_10
-          - centos_stream_9
-          - centos_stream_10
-          - fedora_44
-          - fedora_45
-          - opensuse_leap
-          - opensuse_tumbleweed
-          - arch_linux
+        distro: ${{ fromJSON(needs.list.outputs.distros) }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Build
         run: |
-          meta=${{ matrix.distro }}/catalog.json
-
           arch=${{ matrix.arch }}
-          name=${{ matrix.distro }}_$arch
           case "$arch:$(uname -m)" in arm64:aarch64|amd64:x86_64) ;;
             *) echo "the $arch build is on a $(uname -m) runner"; exit 1 ;; esac
-
-          ARCH="$arch" NAME="$name" KEYS= bash build.sh ${{ matrix.distro }}
-
-          mkdir dist
-          mv out/"$name".tar.zst dist/
-          jq --arg arch "$arch" --arg file "$name.tar.zst" \
-             --arg sha256 "$(sha256sum dist/"$name".tar.zst | cut -d' ' -f1)" \
-             --argjson size "$(stat -c %s dist/"$name".tar.zst)" \
-             '. + {arch: $arch, file: $file, sha256: $sha256, size: $size}' \
-             "$meta" > dist/"$name".json
+          ARCH="$arch" ./build.sh ${{ matrix.distro }}
 
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.distro }}_${{ matrix.arch }}
-          path: dist/
+          path: |
+            out/*.tar.zst
+            out/*.json
           compression-level: 0
           if-no-files-found: error
 
@@ -94,9 +78,9 @@ jobs:
           cd dist
           tag="${{ github.event_name == 'push' && github.ref_name || inputs.release_tag }}"
           tag="${tag:-$(date -u +%Y-%m-%d)}"
-          # Order: by distro and version, each arch's next to the other; the app lists its own.
+          # Order: by distro, version and desktop (a base first), each arch's next to the other; the app lists its own.
           jq -s --arg generated "$(date -u +%FT%TZ)" \
-             '{schema: 2, generated: $generated, images: sort_by(.distro, (.version | tonumber? // 0), .arch)}' \
+             '{schema: 2, generated: $generated, images: sort_by(.distro, (.version | tonumber? // 0), .desktop // "", .arch)}' \
              *.json > index.json
           cat index.json
           {
@@ -104,7 +88,7 @@ jobs:
             echo
             echo "| Image | Arch | Download | SHA-256 |"
             echo "|---|---|---|---|"
-            jq -r '.images[] | "| \(.distro) \(.version)\(if .codename != "" then " “\(.codename)”" else "" end) | \(.arch) | `\(.file)` (\((.size + 1048575) / 1048576 | floor) MB) | `\(.sha256)` |"' index.json
+            jq -r '.images[] | "| \(.distro) \(.version)\(if .desktop then " \(.desktop)" else "" end)\(if .codename != "" then " “\(.codename)”" else "" end) | \(.arch) | `\(.file)` (\((.size + 1048575) / 1048576 | floor) MB) | `\(.sha256)` |"' index.json
           } > notes.md
 
           if gh release view "$tag"; then

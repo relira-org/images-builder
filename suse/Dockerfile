@@ -1,41 +1,46 @@
-# Fedora 45 base rootfs for Relira
+# openSUSE base rootfs for Relira
 # Copyright (C) 2026 Tieu Long <long025733@gmail.com>
 
-# The image is only the build host: as debootstrap, dnf installs into an empty root
-FROM fedora:45 AS build
+ARG BASE
+FROM $BASE
+
+ENV TERM="xterm-256color"
 
 RUN <<EOF
 set -e
-mkdir /r
-rpm --root /r --initdb
-rpm --root /r --import /usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-45-primary
-dnf -y --installroot=/r --releasever=45 --use-host-config \
-    --nodocs --setopt=install_weak_deps=False install \
-    fedora-release \
-    dnf5 \
+. /etc/os-release
+zypper -n refresh
+case "$ID" in
+    *tumbleweed) zypper -n dist-upgrade --no-recommends ;;
+    *) zypper -n update ;;
+esac
+zypper -n install --no-recommends \
     systemd \
-    systemd-udev \
-    dbus \
+    udev \
+    dbus-1 \
     NetworkManager \
-    iproute \
+    iproute2 \
     iputils \
     usbutils \
     kmod \
-    procps-ng \
+    procps \
     util-linux \
     gawk \
-    shadow-utils \
+    shadow \
     hostname \
-    rootfiles \
     findutils \
     bash-completion \
-    glibc-langpack-en \
+    glibc-locale-base \
     ca-certificates \
+    ca-certificates-mozilla \
     curl \
     wget \
     openssh-clients \
-    gnupg2 \
+    gpg2 \
     sudo \
+    system-group-wheel \
+    timezone \
+    terminfo \
     nano \
     less \
     tar \
@@ -43,35 +48,18 @@ dnf -y --installroot=/r --releasever=45 --use-host-config \
     unzip \
     xz \
     zstd \
-    ncurses \
+    ncurses-utils \
     which \
     file \
     lsof \
-    libatomic
+    libatomic1
 
-rm -rf /r/var/cache/dnf /r/var/cache/libdnf5 /r/var/log/*
-rm -f /r/etc/machine-id
-EOF
-
-FROM scratch
-COPY --from=build /r/ /
-
-ENV TERM="xterm-256color"
-
-RUN <<EOF
-set -e
 echo LANG=en_US.UTF-8 > /etc/locale.conf
 ln -sf /usr/share/zoneinfo/UTC /etc/localtime
-# Failed under the installroot; else the first boot builds it
-systemd-hwdb update
-touch /var/log/lastlog
-EOF
 
-COPY <<EOF /etc/systemd/journald.conf.d/relira.conf
-[Journal]
-#Storage=volatile
-RuntimeMaxUse=64M
-SystemMaxUse=64M
+zypper -n clean -a
+rm -f /etc/machine-id
+find /var/log -type f -delete
 EOF
 
 # Relira gives eth0 its address before boot, which NetworkManager keeps as it is (an external connection): no profile.
@@ -88,16 +76,17 @@ EOF
 
 # Mask unneeded services
 RUN <<EOF
+systemctl enable NetworkManager.service
 systemctl mask \
     NetworkManager-wait-online.service \
     systemd-firstboot.service \
-    systemd-homed-firstboot.service \
     watchdog-mux.service
 EOF
 
 ARG USERNAME=droid
 RUN <<EOF
 set -e
+mkdir -p /etc/sudoers.d
 useradd -m -u 1000 -s /bin/bash -G wheel $USERNAME
 echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/$USERNAME
 EOF

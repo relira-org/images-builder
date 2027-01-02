@@ -1,0 +1,12 @@
+{
+    "tags": ["systemd"],
+    "images": {
+        "debian_12":    {"from": "debian:12-slim",    "distro": "Debian", "version": "12", "codename": "bookworm"},
+        "debian_13":    {"from": "debian:13-slim",    "distro": "Debian", "version": "13", "codename": "trixie"},
+        "debian_14":    {"from": "debian:forky-slim", "distro": "Debian", "version": "14", "codename": "forky"},
+        "ubuntu_22.04": {"from": "ubuntu:22.04", "distro": "Ubuntu", "version": "22.04", "codename": "jammy", "lts": true},
+        "ubuntu_24.04": {"from": "ubuntu:24.04", "distro": "Ubuntu", "version": "24.04", "codename": "noble", "lts": true},
+        "ubuntu_26.04": {"from": "ubuntu:26.04", "distro": "Ubuntu", "version": "26.04", "codename": "resolute", "lts": true,
+                         "args": {"FORKY": "lightdm lightdm-gtk-greeter liblightdm-gobject-1-0"}}
+    }
+}

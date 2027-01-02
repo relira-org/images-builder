@@ -1,0 +1,6 @@
+{
+    "tags": ["systemd"],
+    "images": {
+        "arch_linux": {"distro": "Arch Linux"}
+    }
+}

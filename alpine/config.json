@@ -1,0 +1,6 @@
+{
+    "tags": ["openrc"],
+    "images": {
+        "alpine": {"from": "alpine:3.25", "distro": "Alpine", "version": "3.25"}
+    }
+}

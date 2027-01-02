@@ -1,9 +1,0 @@
-{
-	"distro": "openSUSE Tumbleweed",
-	"version": "",
-	"codename": "",
-	"description": "openSUSE Tumbleweed base image",
-	"tags": [
-		"systemd"
-	]
-}

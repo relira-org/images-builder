@@ -1,0 +1,14 @@
+{
+    "tags": ["systemd"],
+    "images": {
+        "rocky_linux_8":    {"from": "rockylinux:8", "distro": "Rocky Linux", "version": "8", "codename": "Green Obsidian", "lts": true},
+        "rocky_linux_9":    {"from": "rockylinux:9", "distro": "Rocky Linux", "version": "9", "codename": "Blue Onyx", "lts": true},
+        "rocky_linux_10":   {"from": "rockylinux/rockylinux:10", "distro": "Rocky Linux", "version": "10", "codename": "Red Quartz", "lts": true},
+        "almalinux_9":      {"from": "almalinux:9",  "distro": "AlmaLinux", "version": "9", "lts": true},
+        "almalinux_10":     {"from": "almalinux:10", "distro": "AlmaLinux", "version": "10", "lts": true},
+        "centos_stream_9":  {"from": "quay.io/centos/centos:stream9",  "distro": "CentOS Stream", "version": "9", "lts": true},
+        "centos_stream_10": {"from": "quay.io/centos/centos:stream10", "distro": "CentOS Stream", "version": "10", "lts": true},
+        "fedora_44":        {"from": "fedora:44", "distro": "Fedora", "version": "44"},
+        "fedora_45":        {"from": "fedora:45", "distro": "Fedora", "version": "45"}
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "tags": ["systemd"],
+    "images": {
+        "opensuse_leap":       {"from": "opensuse/leap:16.1", "distro": "openSUSE Leap", "version": "16.1", "lts": true},
+        "opensuse_tumbleweed": {"from": "opensuse/tumbleweed:latest", "distro": "openSUSE Tumbleweed"}
+    }
+}

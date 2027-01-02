@@ -1,9 +1,0 @@
-{
-    "distro": "Debian",
-    "version": "13",
-    "codename": "trixie",
-    "description": "Debian 13 base image",
-    "tags": [
-        "systemd"
-    ]
-}
